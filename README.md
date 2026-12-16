@@ -1,4 +1,3 @@
-<!-- # Deeplabcut-Analysis-Report -->
 <h1 align="center">DeepLabCut Open-Field Analysis</h1>
 
 <p align="center">
@@ -9,7 +8,6 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white">
   <img alt="DeepLabCut" src="https://img.shields.io/badge/DeepLabCut-3.0.3-0b7285">
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-CUDA%2011.8-ee4c2c?logo=pytorch&logoColor=white">
-  <img alt="License" src="https://img.shields.io/badge/License-Unlicense-lightgrey">
   <img alt="Course" src="https://img.shields.io/badge/Course-NP5102-2b7bba">
 </p>
 
@@ -17,13 +15,13 @@ Scripts that track a mouse in an open-field video with DeepLabCut and compute si
 
 **Quick links**
 
-[Overview](#overview) · [Method](#method) · [Results](#results) · [Tracking quality](#tracking-quality) · [How to run](#how-to-run) · [Repository structure](#repository-structure) · [Limitations](#limitations) · [Credits](#credits-and-references)
+[Overview](#overview) · [Tech stack](#tech-stack) · [Setup and reproducibility](#setup-and-reproducibility) · [Method](#method) · [Results](#results) · [Tracking quality](#tracking-quality) · [Repository structure](#repository-structure) · [Limitations](#limitations) · [Credits](#credits-and-references)
 
-[![Step 1](https://img.shields.io/badge/Step_1-Create_project-2b7bba)](#how-to-run)
-[![Step 2](https://img.shields.io/badge/Step_2-Label_frames-3a8f5c)](#how-to-run)
-[![Step 3](https://img.shields.io/badge/Step_3-Train-c27c0e)](#how-to-run)
-[![Step 4](https://img.shields.io/badge/Step_4-Track_video-8e44ad)](#how-to-run)
-[![Step 5](https://img.shields.io/badge/Step_5-Measures_and_plots-c0392b)](#how-to-run)
+[![Step 1](https://img.shields.io/badge/Step_1-Create_project-2b7bba)](#setup-and-reproducibility)
+[![Step 2](https://img.shields.io/badge/Step_2-Label_frames-3a8f5c)](#setup-and-reproducibility)
+[![Step 3](https://img.shields.io/badge/Step_3-Train-c27c0e)](#setup-and-reproducibility)
+[![Step 4](https://img.shields.io/badge/Step_4-Track_video-8e44ad)](#setup-and-reproducibility)
+[![Step 5](https://img.shields.io/badge/Step_5-Measures_and_plots-c0392b)](#setup-and-reproducibility)
 
 ---
 
@@ -34,6 +32,20 @@ Scripts that track a mouse in an open-field video with DeepLabCut and compute si
 **Data.** The DeepLabCut open-field example video (`m3v1mp4.mp4`, 640 × 480 px, 30 fps), analysed from 0 to 77 s.
 
 **Tracked points.** Nose, left ear, right ear, tail base.
+
+## Tech stack
+
+| Part | What was used |
+|---|---|
+| Language | Python `<fill in: python --version>` |
+| Pose estimation | DeepLabCut 3.0.3 (PyTorch engine), ResNet-50 backbone |
+| Deep learning | PyTorch 2.7.1 built for CUDA 11.8 (`2.7.1+cu118`) |
+| Labeling tool | napari with the `napari-deeplabcut` plugin |
+| Analysis | NumPy `<fill in>`, pandas `<fill in>`, Matplotlib `<fill in>`, OpenCV `<fill in>` |
+| Hardware | NVIDIA RTX A5000 (24 GB), driver 526.67 (supports CUDA 11.8) |
+| System | Windows, Anaconda, Git Bash |
+
+The `<fill in>` versions come from one command (see [Setup](#setup-and-reproducibility), step 3).
 
 ## Method
 
@@ -109,25 +121,86 @@ The mouse moved almost continuously and stayed mostly near the walls. If it used
 
 Errors seen on the overlay video: the two ear points swapped shortly after 3 s (this does not change the body center), and the nose point flickered because it was labeled in only 9 of the 20 training frames. The nose is not used in any measure.
 
-## How to run
+## Setup and reproducibility
 
-Requires DeepLabCut 3.x with PyTorch. A GPU is recommended for training.
+### 1. Get the code
+
+```bash
+git clone https://github.com/Gujeah/Deeplabcut-Analysis-Report.git
+cd Deeplabcut-Analysis-Report
+```
+
+### 2. Create the environment (Anaconda)
+
+```bash
+conda create -n deeplab-p python=3.10
+conda activate deeplab-p
+
+# GPU build of PyTorch (CUDA 11.8). Needs an NVIDIA driver that supports it.
+pip install torch==2.7.1 torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# DeepLabCut with the labeling GUI
+pip install "deeplabcut[gui]==3.0.3"
+```
+
+`requirements.txt` lists the main pinned package. For the exact versions I used, see `requirements-lock.txt`.
+
+No NVIDIA GPU? Use `pip install torch torchvision` (CPU build) instead. Training then runs, but slowly. On Windows, if a `tables` error appears, run `conda install -c conda-forge pytables==3.8.0`.
+
+### 3. Check the install
+
+```bash
+python -c "import torch, deeplabcut; print(deeplabcut.__version__, torch.__version__, torch.cuda.is_available())"
+```
+
+Expected: `3.0.3`, a PyTorch version ending in `+cu118`, and `True`. If it prints `False` or a `+cpu` version, installing DeepLabCut replaced the GPU build of PyTorch. Run the PyTorch install line from step 2 again.
+
+To list all the library versions I used:
+
+```bash
+python -c "import sys, numpy, pandas, matplotlib, cv2; print(sys.version); print(numpy.__version__, pandas.__version__, matplotlib.__version__, cv2.__version__)"
+```
+
+### 4. Run the pipeline
+
+Edit the paths at the top of `dlc_pipeline.py` first. The DeepLabCut `config.yaml` stores absolute paths (`project_path` and `video_sets`), so change them to your own folders. On Windows, keep the project in a short path such as `C:\dlc`, because very long paths break training.
 
 ```bash
 # Run one stage at a time, in this order
 python dlc_pipeline.py create     # make the project and set body parts
 python dlc_pipeline.py extract    # pick 20 frames to label
-python -m deeplabcut              # label the frames in the GUI
+python -m deeplabcut              # label the frames in the GUI (nose, left_ear, right_ear, tail_base)
 python dlc_pipeline.py train      # train and evaluate
 python dlc_pipeline.py analyze    # track the video and make the overlay video
+```
 
-# Compute the measures from the filtered tracking CSV
+### 5. Compute the measures
+
+```bash
 python dlc_analysis.py <filtered.csv> <video.mp4> --arena-px 18 58 615 452 --start 0 --end 77
 ```
 
-Useful options for `dlc_analysis.py`: `--likelihood` (default 0.6), `--move-thr` (moving threshold, default 20 px/s), `--arena-cm` (arena width in cm, if known; results are then in cm).
+Here `<filtered.csv>` is the file ending in `_filtered.csv` that `analyze` writes next to the video. Options: `--likelihood` (default 0.6), `--move-thr` (moving threshold, default 20 px/s), `--arena-cm` (arena width in cm, if known; results are then in cm).
 
-**Notes for reproducing.** Edit the paths at the top of `dlc_pipeline.py`. The DeepLabCut `config.yaml` stores absolute paths (`project_path` and `video_sets`), so change them to your own folders. On Windows, keep the project in a short path such as `C:\dlc`, because very long paths can break training.
+### 6. Check that you get the same results
+
+With my filtered CSV and the command above, `dlc_analysis.py` should print:
+
+| Measure | Expected |
+|---|---|
+| Total distance | 6298.4 px |
+| Mean speed | 89.48 px/s |
+| Time in center | 6.0% |
+| Time moving (> 20 px/s) | 95.58% |
+| Frames with a usable body center | 90.13% |
+
+This step is deterministic: the same CSV and settings give the same numbers.
+
+### What will and won't be identical
+
+- **Labels.** I labeled 20 frames by hand. They are saved in `dlc_projects/`, so you can reuse them and skip the labeling stage.
+- **Training is not exactly repeatable.** Network starting values and data augmentation are random, so a new training run gives similar but not identical RMSE and tracking. To reproduce my tracking exactly, run `analyze` with my trained snapshot (epoch 30) if it is included in `dlc_projects/`, instead of retraining.
+- **Arena corners** were set by eye (see [Method](#method)), so keep the same `--arena-px` values.
 
 ## Repository structure
 
@@ -137,6 +210,8 @@ Useful options for `dlc_analysis.py`: `--likelihood` (default 0.6), `--move-thr`
 ├── dlc_pipeline.py       # DeepLabCut stages: create, extract, label, train, analyze
 ├── dlc_analysis.py       # distance, speed and time-in-center from the tracking CSV
 ├── m3v1mp4.mp4           # example video
+├── requirements.txt      # main pinned package
+├── requirements-lock.txt # exact versions from my environment
 ├── results/              # figures and summary.csv from dlc_analysis.py
 ├── dlc_projects/         # DeepLabCut project folder
 ├── LICENSE
@@ -155,6 +230,6 @@ Useful options for `dlc_analysis.py`: `--likelihood` (default 0.6), `--move-thr`
 
 - DeepLabCut: Mathis A, et al. *DeepLabCut: markerless pose estimation of user-defined body parts with deep learning.* Nat Neurosci 21, 1281–1289 (2018).
 - Nath T, et al. *Using DeepLabCut for 3D markerless pose estimation across species and behaviors.* Nat Protoc 14, 2152–2176 (2019).
-- The example video comes from the DeepLabCut project. See the DeepLabCut repository for its terms.
+- The example video comes from the professor.
 
 Author: Ethel Phiri

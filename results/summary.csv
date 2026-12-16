@@ -1,0 +1,14 @@
+,value
+unit,px
+duration_s,77.0
+total_distance_px,6298.4
+mean_speed_px_per_s,89.48
+percent_time_center,6.0
+move_threshold_px_per_s,20.0
+percent_time_moving,95.58
+percent_frames_valid,90.13
+percent_time_moving_above_10_px_per_s,99.9
+percent_time_moving_above_20_px_per_s,95.58
+percent_time_moving_above_40_px_per_s,84.77
+percent_time_moving_above_60_px_per_s,69.69
+percent_time_moving_above_100_px_per_s,35.59

@@ -1,7 +1,7 @@
 <h1 align="center">DeepLabCut Open-Field Analysis</h1>
 
 <p align="center">
-  <img src="banner.JPEG" alt="Banner: tracked mouse path in an open-field arena with nose, ear and tail-base points" width="100%">
+  <img src="banner.jpeg" alt="Banner: tracked mouse path in an open-field arena with nose, ear and tail-base points" width="100%">
 </p>
 
 <p align="center">

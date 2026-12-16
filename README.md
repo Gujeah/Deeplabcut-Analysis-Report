@@ -1,7 +1,7 @@
 <h1 align="center">DeepLabCut Open-Field Analysis</h1>
 
 <p align="center">
-  <img src="banner.jpeg" alt="Banner: tracked mouse path in an open-field arena with nose, ear and tail-base points" width="100%">
+  <img src="banner.png" alt="Banner: tracked mouse path in an open-field arena with nose, ear and tail-base points" width="100%">
 </p>
 
 <p align="center">
@@ -143,7 +143,7 @@ pip install torch==2.7.1 torchvision --index-url https://download.pytorch.org/wh
 pip install "deeplabcut[gui]==3.0.3"
 ```
 
-`requirements.txt` lists the main pinned package. For the exact versions I used, see `requirements-lock.txt`.
+Shortcut: `pip install -r requirements.txt` installs the GPU build of PyTorch and DeepLabCut in one step (not tested on a clean machine). For the exact versions I used, see `requirements-lock.txt`.
 
 No NVIDIA GPU? Use `pip install torch torchvision` (CPU build) instead. Training then runs, but slowly. On Windows, if a `tables` error appears, run `conda install -c conda-forge pytables==3.8.0`.
 
@@ -210,7 +210,7 @@ This step is deterministic: the same CSV and settings give the same numbers.
 ├── dlc_pipeline.py       # DeepLabCut stages: create, extract, label, train, analyze
 ├── dlc_analysis.py       # distance, speed and time-in-center from the tracking CSV
 ├── m3v1mp4.mp4           # example video
-├── requirements.txt      # main pinned package
+├── requirements.txt      # main requirements (PyTorch CUDA 11.8 + DeepLabCut 3.0.3)
 ├── requirements-lock.txt # exact versions from my environment
 ├── results/              # figures and summary.csv from dlc_analysis.py
 ├── dlc_projects/         # DeepLabCut project folder
@@ -230,6 +230,6 @@ This step is deterministic: the same CSV and settings give the same numbers.
 
 - DeepLabCut: Mathis A, et al. *DeepLabCut: markerless pose estimation of user-defined body parts with deep learning.* Nat Neurosci 21, 1281–1289 (2018).
 - Nath T, et al. *Using DeepLabCut for 3D markerless pose estimation across species and behaviors.* Nat Protoc 14, 2152–2176 (2019).
-- The example video comes from the professor.
+- The example video comes from the DeepLabCut project. See the DeepLabCut repository for its terms.
 
 Author: Ethel Phiri

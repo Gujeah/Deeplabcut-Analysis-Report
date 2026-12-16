@@ -230,6 +230,6 @@ This step is deterministic: the same CSV and settings give the same numbers.
 
 - DeepLabCut: Mathis A, et al. *DeepLabCut: markerless pose estimation of user-defined body parts with deep learning.* Nat Neurosci 21, 1281–1289 (2018).
 - Nath T, et al. *Using DeepLabCut for 3D markerless pose estimation across species and behaviors.* Nat Protoc 14, 2152–2176 (2019).
-- The example video comes from the DeepLabCut project. See the DeepLabCut repository for its terms.
+- The example video that was given by the professor.
 
 Author: Ethel Phiri
